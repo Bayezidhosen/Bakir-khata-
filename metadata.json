@@ -1,0 +1,6 @@
+{
+  "name": "বাকির খাতা",
+  "description": "ছোট দোকানদারদের জন্য বাংলায় সহজ বাকি ও টাকা আদায়ের হিসাবের খাতা",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

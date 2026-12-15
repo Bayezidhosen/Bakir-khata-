@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">বাকির খাতা</string>
+    <string name="app_subtitle">সহজ বাকি ও আদায়ের খাতা</string>
+    <string name="total_due_label">সর্বমোট বাকি</string>
+    <string name="today_credit_label">আজকের বাকি</string>
+    <string name="today_collection_label">আজকের আদায়</string>
+    <string name="search_hint">নাম বা মোবাইল নম্বর দিয়ে খুঁজুন</string>
+    <string name="add_customer_button">নতুন ক্রেতা যোগ করুন</string>
+    <string name="backup_restore_button">ব্যাকআপ ও রিস্টোর</string>
+    <string name="credit_given_button">বাকি দিলাম</string>
+    <string name="payment_received_button">টাকা পেলাম</string>
+    <string name="whatsapp_remind_button">হোয়াটসঅ্যাপে মনে করিয়ে দিন</string>
+    <string name="customer_history_title">লেনদেনের সম্পূর্ণ ইতিহাস</string>
+    <string name="current_due_label">বর্তমান বাকি</string>
+    <string name="save_button">সংরক্ষণ করুন</string>
+    <string name="cancel_button">বাতিল</string>
+    <string name="delete_button">মুছুন</string>
+    <string name="back_description">পিছনে যান</string>
+</resources>
