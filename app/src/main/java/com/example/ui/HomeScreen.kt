@@ -22,8 +22,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Storefront
@@ -32,17 +35,18 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -50,16 +54,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.ui.theme.BorderSoft
-import com.example.ui.theme.CreditRed
-import com.example.ui.theme.CreditRedContainer
 import com.example.ui.theme.GreenPrimary
 import com.example.ui.theme.GreenSecondary
-import com.example.ui.theme.PaymentGreen
-import com.example.ui.theme.PaymentGreenContainer
 import com.example.ui.theme.PureWhite
-import com.example.ui.theme.TextInk
-import com.example.ui.theme.TextMuted
 import com.example.util.BanglaFormat
 
 @Composable
@@ -68,9 +65,13 @@ fun HomePane(
     onSearchChange: (String) -> Unit,
     onCustomerClick: (Long) -> Unit,
     onAddCustomerClick: () -> Unit,
+    onVoiceEntryClick: () -> Unit,
     onBackupRestoreClick: () -> Unit,
+    onUndoClick: () -> Unit,
+    onSendDueNotificationClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val now = System.currentTimeMillis()
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
@@ -89,14 +90,14 @@ fun HomePane(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = GreenPrimary,
+                        color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(46.dp),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Filled.Storefront,
                                 contentDescription = null,
-                                tint = PureWhite,
+                                tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(26.dp),
                             )
                         }
@@ -106,12 +107,12 @@ fun HomePane(
                         Text(
                             text = "বাকির খাতা",
                             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                            color = TextInk,
+                            color = MaterialTheme.colorScheme.onBackground,
                         )
                         Text(
-                            text = "সহজ বাকি ও আদায়ের হিসাব",
+                            text = "${BanglaFormat.formatDateBangla(now)} • ${BanglaFormat.formatBongabdoDate(now)}",
                             style = MaterialTheme.typography.labelMedium,
-                            color = TextMuted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -124,8 +125,8 @@ fun HomePane(
                         .heightIn(min = 48.dp)
                         .testTag("open_backup_button"),
                     shape = RoundedCornerShape(14.dp),
-                    color = PureWhite,
-                    border = BorderStroke(1.5.dp, GreenPrimary),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -134,15 +135,49 @@ fun HomePane(
                         Icon(
                             imageVector = Icons.Filled.Backup,
                             contentDescription = "ব্যাকআপ ও রিস্টোর",
-                            tint = GreenPrimary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp),
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "ব্যাকআপ",
                             style = MaterialTheme.typography.labelLarge,
-                            color = GreenPrimary,
+                            color = MaterialTheme.colorScheme.primary,
                         )
+                    }
+                }
+            }
+        }
+
+        // Undo Last Transaction Banner
+        if (uiState.undoAvailable) {
+            item(key = "undo_banner") {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = "সর্বশেষ লেনদেন বদলাতে চান?",
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        )
+                        TextButton(
+                            onClick = onUndoClick,
+                            modifier = Modifier.testTag("undo_button"),
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = null)
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("পূর্বের অবস্থায় ফিরুন", fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
@@ -224,8 +259,8 @@ fun HomePane(
                             DailyStatCard(
                                 label = "আজকের বাকি",
                                 amount = uiState.todayCredit,
-                                accentColor = CreditRed,
-                                containerColor = CreditRedContainer,
+                                accentColor = MaterialTheme.colorScheme.error,
+                                containerColor = MaterialTheme.colorScheme.errorContainer,
                                 icon = Icons.AutoMirrored.Filled.TrendingUp,
                                 modifier = Modifier
                                     .weight(1f)
@@ -234,8 +269,8 @@ fun HomePane(
                             DailyStatCard(
                                 label = "আজকের আদায়",
                                 amount = uiState.todayCollection,
-                                accentColor = PaymentGreen,
-                                containerColor = PaymentGreenContainer,
+                                accentColor = MaterialTheme.colorScheme.primary,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
                                 icon = Icons.AutoMirrored.Filled.TrendingDown,
                                 modifier = Modifier
                                     .weight(1f)
@@ -247,30 +282,127 @@ fun HomePane(
             }
         }
 
-        // Big Add Customer Button
-        item(key = "add_customer_cta") {
-            Button(
-                onClick = onAddCustomerClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .testTag("add_customer_button"),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = GreenPrimary,
-                    contentColor = PureWhite,
-                ),
+        // Overdue / Today Due Date Alert Banner
+        if (uiState.overdueCustomersCount > 0) {
+            item(key = "due_alert_banner") {
+                Surface(
+                    onClick = onSendDueNotificationClick,
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.4f)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.NotificationsActive,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "${BanglaFormat.toBanglaDigits(uiState.overdueCustomersCount.toString())} জন ক্রেতার বাকি আদায়ের তারিখ হয়েছে — তাগাদা নোটিফিকেশন পাঠাতে চাপুন",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+        }
+
+        // Auto Local Backup Reminder Banner
+        if (uiState.isBackupReminderDue) {
+            item(key = "backup_reminder_banner") {
+                Surface(
+                    onClick = onBackupRestoreClick,
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("auto_backup_reminder_banner"),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Backup,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "নিরাপত্তার জন্য খাতার একটি ব্যাকআপ ফাইল সেভ করে রাখুন",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            text = "সেভ করুন",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+        }
+
+        // Two Big Action Buttons: নতুন ক্রেতা + বলে লিখুন (Voice)
+        item(key = "add_customer_and_voice_cta") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Icon(
-                    imageVector = Icons.Filled.PersonAdd,
-                    contentDescription = null,
-                    modifier = Modifier.size(22.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "নতুন ক্রেতা যোগ করুন",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                )
+                Button(
+                    onClick = onAddCustomerClick,
+                    modifier = Modifier
+                        .weight(1.15f)
+                        .heightIn(min = 56.dp)
+                        .testTag("add_customer_button"),
+                    shape = RoundedCornerShape(16.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.PersonAdd,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "নতুন ক্রেতা",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = onVoiceEntryClick,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 56.dp)
+                        .testTag("voice_entry_button"),
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Mic,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "বলে লিখুন",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
         }
 
@@ -289,7 +421,7 @@ fun HomePane(
                     Icon(
                         imageVector = Icons.Filled.Search,
                         contentDescription = "খুঁজুন",
-                        tint = GreenPrimary,
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                 },
                 trailingIcon = {
@@ -305,10 +437,10 @@ fun HomePane(
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = PureWhite,
-                    unfocusedContainerColor = PureWhite,
-                    focusedBorderColor = GreenPrimary,
-                    unfocusedBorderColor = BorderSoft,
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -328,12 +460,12 @@ fun HomePane(
                 Text(
                     text = "ক্রেতাদের তালিকা (বেশি বাকি আগে)",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = TextInk,
+                    color = MaterialTheme.colorScheme.onBackground,
                 )
                 Text(
                     text = "${BanglaFormat.toBanglaDigits(uiState.filteredCustomers.size.toString())} জন",
                     style = MaterialTheme.typography.labelLarge,
-                    color = GreenPrimary,
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
         }
@@ -343,8 +475,8 @@ fun HomePane(
             item(key = "empty_customers") {
                 Surface(
                     shape = RoundedCornerShape(20.dp),
-                    color = PureWhite,
-                    border = BorderStroke(1.dp, BorderSoft),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
@@ -370,7 +502,6 @@ fun HomePane(
                                 "এখনো কোনো ক্রেতা যোগ করা হয়নি"
                             },
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = TextInk,
                             textAlign = TextAlign.Center,
                         )
                         Spacer(modifier = Modifier.height(4.dp))
@@ -378,10 +509,10 @@ fun HomePane(
                             text = if (uiState.searchQuery.isNotBlank()) {
                                 "অন্য নাম বা মোবাইল নম্বর দিয়ে আবার চেষ্টা করুন।"
                             } else {
-                                "উপরের \"নতুন ক্রেতা যোগ করুন\" বোতামে চাপ দিয়ে হিসাব শুরু করুন।"
+                                "উপরের \"নতুন ক্রেতা\" বোতামে চাপ দিয়ে হিসাব শুরু করুন।"
                             },
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TextMuted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                         )
                     }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -38,17 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.CustomerSummary
 import com.example.ui.theme.AvatarColors
-import com.example.ui.theme.BorderSoft
-import com.example.ui.theme.CreditOnRedContainer
-import com.example.ui.theme.CreditRed
-import com.example.ui.theme.CreditRedContainer
-import com.example.ui.theme.GreenPrimary
-import com.example.ui.theme.PaymentGreen
-import com.example.ui.theme.PaymentGreenContainer
-import com.example.ui.theme.PaymentOnGreenContainer
 import com.example.ui.theme.PureWhite
-import com.example.ui.theme.TextInk
-import com.example.ui.theme.TextMuted
 import com.example.util.BanglaFormat
 
 @Composable
@@ -88,7 +79,7 @@ fun BigActionButton(
     Button(
         onClick = onClick,
         modifier = modifier
-            .heightIn(min = 60.dp)
+            .heightIn(min = 58.dp)
             .testTag(testTag),
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
@@ -100,7 +91,7 @@ fun BigActionButton(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(22.dp),
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
@@ -123,15 +114,25 @@ fun CustomerListCard(
     val hasDue = summary.totalDue > 0.0
     val isAdvance = summary.totalDue < 0.0
 
-    val badgeContainer = when {
-        hasDue -> CreditRedContainer
-        isAdvance -> PaymentGreenContainer
-        else -> PaymentGreenContainer
+    val badgeContainer = if (hasDue) {
+        MaterialTheme.colorScheme.errorContainer
+    } else {
+        MaterialTheme.colorScheme.primaryContainer
     }
-    val badgeContent = when {
-        hasDue -> CreditOnRedContainer
-        else -> PaymentOnGreenContainer
+    val badgeContent = if (hasDue) {
+        MaterialTheme.colorScheme.onErrorContainer
+    } else {
+        MaterialTheme.colorScheme.onPrimaryContainer
     }
+    val amountColor = if (hasDue) {
+        MaterialTheme.colorScheme.error
+    } else {
+        MaterialTheme.colorScheme.primary
+    }
+
+    val (_, todayEnd) = BanglaFormat.dayBounds()
+    val dueMillis = customer.dueDateMillis
+    val isOverdue = hasDue && dueMillis != null && dueMillis <= todayEnd
 
     Card(
         onClick = onClick,
@@ -140,45 +141,49 @@ fun CustomerListCard(
             .testTag("customer_card_${customer.id}"),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else PureWhite,
+            containerColor = if (isSelected) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+            } else {
+                MaterialTheme.colorScheme.surface
+            },
         ),
         border = BorderStroke(
             width = if (isSelected) 2.dp else 1.dp,
-            color = if (isSelected) GreenPrimary else BorderSoft,
+            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 3.dp else 1.dp),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = 14.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CustomerAvatarBadge(
                 name = customer.name,
                 avatarIndex = customer.avatarIndex,
-                sizeDp = 52,
+                sizeDp = 50,
             )
 
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = customer.name,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = TextInk,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(modifier = Modifier.height(3.dp))
+                Spacer(modifier = Modifier.height(2.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Filled.Phone,
                         contentDescription = null,
-                        tint = GreenPrimary,
-                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(15.dp),
                     )
-                    Spacer(modifier = Modifier.width(5.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = if (customer.phone.isNotBlank()) {
                             BanglaFormat.toBanglaDigits(customer.phone)
@@ -186,59 +191,99 @@ fun CustomerListCard(
                             "নম্বর নেই"
                         },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                if (customer.note.isNotBlank()) {
+                if (dueMillis != null && hasDue) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (isOverdue) {
+                            MaterialTheme.colorScheme.errorContainer
+                        } else {
+                            MaterialTheme.colorScheme.tertiaryContainer
+                        },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Event,
+                                contentDescription = null,
+                                tint = if (isOverdue) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.onTertiaryContainer
+                                },
+                                modifier = Modifier.size(13.dp),
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = if (isOverdue) {
+                                    "আদায়ের তারিখ: ${BanglaFormat.formatDateBangla(dueMillis)}"
+                                } else {
+                                    "তারিখ: ${BanglaFormat.formatDateBangla(dueMillis)}"
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (isOverdue) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.onTertiaryContainer
+                                },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                } else if (customer.note.isNotBlank()) {
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = customer.note,
                         style = MaterialTheme.typography.labelMedium,
-                        color = TextMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(8.dp))
 
-            Column(horizontalAlignment = Alignment.End) {
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = badgeContainer,
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = badgeContainer,
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    horizontalAlignment = Alignment.End,
                 ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        horizontalAlignment = Alignment.End,
-                    ) {
-                        Text(
-                            text = when {
-                                hasDue -> "মোট বাকি"
-                                isAdvance -> "অগ্রিম জমা"
-                                else -> "পরিশোধিত"
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = badgeContent,
-                        )
-                        Text(
-                            text = BanglaFormat.formatTaka(kotlin.math.abs(summary.totalDue)),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = if (hasDue) CreditRed else PaymentGreen,
-                        )
-                    }
+                    Text(
+                        text = when {
+                            hasDue -> "মোট বাকি"
+                            isAdvance -> "অগ্রিম জমা"
+                            else -> "পরিশোধিত"
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = badgeContent,
+                    )
+                    Text(
+                        text = BanglaFormat.formatTaka(kotlin.math.abs(summary.totalDue)),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = amountColor,
+                    )
                 }
             }
 
-            Spacer(modifier = Modifier.width(4.dp))
+            Spacer(modifier = Modifier.width(2.dp))
 
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = "খাতা খুলুন",
-                tint = TextMuted,
-                modifier = Modifier.size(26.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp),
             )
         }
     }
@@ -256,21 +301,21 @@ fun DailyStatCard(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
-        color = PureWhite,
-        border = BorderStroke(1.dp, BorderSoft),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         shadowElevation = 1.dp,
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .padding(horizontal = 12.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(10.dp))
                     .background(containerColor),
                 contentAlignment = Alignment.Center,
             ) {
@@ -278,14 +323,14 @@ fun DailyStatCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = accentColor,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(20.dp),
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = label,
                     style = MaterialTheme.typography.labelMedium,
-                    color = TextMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

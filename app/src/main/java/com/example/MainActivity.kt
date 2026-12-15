@@ -4,7 +4,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.data.AppThemeMode
 import com.example.ui.BakirKhataApp
+import com.example.ui.LedgerViewModel
 import com.example.ui.theme.BakirKhataTheme
 
 class MainActivity : ComponentActivity() {
@@ -12,8 +17,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            BakirKhataTheme {
-                BakirKhataApp()
+            val viewModel: LedgerViewModel = viewModel()
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            BakirKhataTheme(
+                darkTheme = uiState.settings.themeMode == AppThemeMode.DARK,
+            ) {
+                BakirKhataApp(viewModel = viewModel)
             }
         }
     }

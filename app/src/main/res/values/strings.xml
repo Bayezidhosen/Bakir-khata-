@@ -1,6 +1,10 @@
 <resources>
     <string name="app_name">বাকির খাতা</string>
     <string name="app_subtitle">সহজ বাকি ও আদায়ের খাতা</string>
+    <string name="tab_customers">ক্রেতা ও বাকি</string>
+    <string name="tab_sales_expense">বেচাকেনা ও খরচ</string>
+    <string name="tab_products">পণ্য ও দাম</string>
+    <string name="tab_settings">সেটিংস ও ব্যাকআপ</string>
     <string name="total_due_label">সর্বমোট বাকি</string>
     <string name="today_credit_label">আজকের বাকি</string>
     <string name="today_collection_label">আজকের আদায়</string>

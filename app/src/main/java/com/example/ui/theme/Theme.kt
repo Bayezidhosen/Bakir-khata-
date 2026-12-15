@@ -3,6 +3,7 @@ package com.example.ui.theme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
@@ -34,6 +35,33 @@ private val LightColorScheme = lightColorScheme(
     outlineVariant = BorderSoft,
 )
 
+private val DarkColorScheme = darkColorScheme(
+    primary = DarkGreenPrimary,
+    onPrimary = DarkGreenOnPrimary,
+    primaryContainer = DarkGreenPrimaryContainer,
+    onPrimaryContainer = DarkGreenOnPrimaryContainer,
+    secondary = DarkGreenSecondary,
+    onSecondary = DarkGreenOnSecondary,
+    secondaryContainer = DarkGreenSecondaryContainer,
+    onSecondaryContainer = DarkGreenOnSecondaryContainer,
+    tertiary = DarkWarmAmber,
+    onTertiary = DarkGreenOnPrimary,
+    tertiaryContainer = DarkWarmAmberContainer,
+    onTertiaryContainer = DarkWarmOnAmberContainer,
+    error = DarkCreditRed,
+    onError = DarkCreditRedContainer,
+    errorContainer = DarkCreditRedContainer,
+    onErrorContainer = DarkCreditOnRedContainer,
+    background = DarkCanvas,
+    onBackground = DarkTextInk,
+    surface = DarkSurface,
+    onSurface = DarkTextInk,
+    surfaceVariant = DarkSurfaceVariant,
+    onSurfaceVariant = DarkTextMuted,
+    outline = DarkBorder,
+    outlineVariant = DarkBorder,
+)
+
 private val AppShapes = Shapes(
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(18.dp),
@@ -43,10 +71,11 @@ private val AppShapes = Shapes(
 
 @Composable
 fun BakirKhataTheme(
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
-        colorScheme = LightColorScheme,
+        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
         typography = Typography,
         shapes = AppShapes,
         content = content,
